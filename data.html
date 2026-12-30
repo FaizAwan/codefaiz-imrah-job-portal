@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Export &amp; import | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+    <div class="main" id="main">
+      <div class="topbar">
+        <button class="btn btn-secondary menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <div id="dynSlot"></div>
+        <div class="actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <span id="whoami" class="badge info"></span>
+          <button class="btn btn-secondary btn-sm" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+      <h1>Export &amp; import</h1>
+      <p>Download all data as a JSON file, or load a JSON file to replace the current data. Import replaces everything, so export first.</p>
+      <div class="grid cols-2">
+        <section class="card">
+          <h2>Export</h2>
+          <p>Saves every module to a file named job-portal-data.json.</p>
+          <button class="btn" id="exportBtn" type="button">Download JSON</button>
+        </section>
+        <section class="card">
+          <h2>Import</h2>
+          <div class="field">
+            <label for="importFile">Choose a JSON file</label>
+            <input id="importFile" type="file" accept="application/json,.json">
+            <span class="hint">Replaces all current data.</span>
+          </div>
+          <div class="actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+            <button class="btn btn-secondary" id="importBtn" type="button">Import file</button>
+            <button class="btn btn-danger" id="resetBtn" type="button">Reset to sample data</button>
+          </div>
+          <p class="error-text" id="importErr" role="alert" hidden></p>
+        </section>
+      </div>
+      <section style="margin-top:1rem">
+        <h2>Preview</h2>
+        <pre class="json-box" id="preview" tabindex="0" aria-label="Data preview"></pre>
+      </section>
+    </div>
+  </div>
+  <div class="toasts" role="status" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var A = App, DB = JobDB;
+      var u = A.requireRole(["admin"]); if (!u) return;
+      A.mountShell("data.html");
+      document.getElementById("dynSlot").innerHTML = A.dynamicButtonHtml();
+      var pre = document.getElementById("preview");
+      pre.textContent = DB.exportJson().slice(0, 1500) + "\n...";
+      document.getElementById("exportBtn").addEventListener("click", function () {
+        var blob = new Blob([DB.exportJson()], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "job-portal-data.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        A.toast("Export downloaded.", "success");
+      });
+      document.getElementById("importBtn").addEventListener("click", function () {
+        var file = document.getElementById("importFile").files[0];
+        var err = document.getElementById("importErr");
+        if (!file) { err.hidden = false; err.textContent = "Please choose a file first."; return; }
+        var reader = new FileReader();
+        reader.onload = function () {
+          try {
+            DB.importJson(reader.result);
+            err.hidden = true;
+            A.toast("Data imported successfully.", "success");
+            pre.textContent = DB.exportJson().slice(0, 1500) + "\n...";
+          } catch (e) { err.hidden = false; err.textContent = e.message; A.toast(e.message, "error"); }
+        };
+        reader.readAsText(file);
+      });
+      document.getElementById("resetBtn").addEventListener("click", async function () {
+        var ok = await A.askModal({ title: "Reset all data?", message: "All current records will be replaced with the sample data.", confirmText: "Reset", danger: true });
+        if (!ok) return;
+        DB.resetDemo(); A.toast("Sample data restored.", "success");
+        pre.textContent = DB.exportJson().slice(0, 1500) + "\n...";
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+  <main id="main" class="section">
+    <h1>Contact Us</h1>
+    <p>Send us a message. It is saved to the contact messages list for the administrator.</p>
+    <div class="card" style="max-width:640px">
+      <p id="contactOk" class="badge ok" role="status" hidden></p>
+      <form id="contactForm" novalidate>
+        <div class="field"><label for="cName">Name *</label><input id="cName" name="name" autocomplete="name"><span class="error-text" id="e_name" hidden></span></div>
+        <div class="field"><label for="cEmail">Email *</label><input id="cEmail" name="email" type="email" autocomplete="email"><span class="error-text" id="e_email" hidden></span></div>
+        <div class="field"><label for="cSubject">Subject *</label><input id="cSubject" name="subject"><span class="error-text" id="e_subject" hidden></span></div>
+        <div class="field"><label for="cMsg">Message *</label><textarea id="cMsg" name="message"></textarea><span class="error-text" id="e_message" hidden></span></div>
+        <button class="btn" type="submit">Send message</button>
+      </form>
+    </div>
+  </main>
+  <footer class="site-footer" id="siteFooter"></footer>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script>
+    document.getElementById("contactForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = this.elements, errs = {};
+      if (!f.name.value.trim()) errs.name = "Please enter your name.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.value.trim())) errs.email = "Enter a valid email.";
+      if (!f.subject.value.trim()) errs.subject = "Please enter a subject.";
+      if (f.message.value.trim().length < 10) errs.message = "Message must be at least 10 characters.";
+      ["name", "email", "subject", "message"].forEach(function (k) {
+        var el = document.getElementById("e_" + k);
+        el.hidden = !errs[k]; el.textContent = errs[k] || "";
+        if (errs[k]) f[k].setAttribute("aria-invalid", "true"); else f[k].removeAttribute("aria-invalid");
+      });
+      if (Object.keys(errs).length) { f[Object.keys(errs)[0]].focus(); return; }
+      JobDB.create("contact_messages", { name: f.name.value.trim(), email: f.email.value.trim(), subject: f.subject.value.trim(), message: f.message.value.trim(), status: "new" });
+      var ok = document.getElementById("contactOk");
+      ok.hidden = false; ok.textContent = "Thank you. Your message was saved.";
+      this.reset();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+    <div class="main" id="main">
+      <div class="topbar">
+        <button class="btn btn-secondary menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <div id="dynSlot"></div>
+        <div class="actions" style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+          <span id="whoami" class="badge info"></span>
+          <button class="btn btn-secondary btn-sm" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+      <div class="banner" id="dynBanner" role="note">
+        <div><strong>Your data lives only in this browser.</strong> Want real logins, many users and a live server?</div>
+        <a class="btn dynamic-btn" href="dynamic.html">Do you want to make this DYNAMIC?</a>
+      </div>
+      <h1 id="welcome">Dashboard</h1>
+      <p>Totals below are calculated from the stored data.</p>
+      <section aria-labelledby="statsTitle">
+        <h2 id="statsTitle" class="sr-only" style="position:absolute;left:-9999px">Totals</h2>
+        <div class="grid cols-4" id="stats"></div>
+      </section>
+      <section style="margin-top:1.5rem">
+        <h2>Quick actions</h2>
+        <div class="actions" style="display:flex;gap:.5rem;flex-wrap:wrap" id="quick"></div>
+      </section>
+      <section style="margin-top:1.5rem">
+        <h2>Recent applications</h2>
+        <div id="recent"></div>
+      </section>
+    </div>
+  </div>
+  <div class="toasts" role="status" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

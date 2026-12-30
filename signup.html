@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign up | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+  <main id="main" class="auth-wrap">
+    <div class="card auth-card">
+      <h1>Create a demo account</h1>
+      <p>Demo only. Do not enter a real password. No card details are collected.</p>
+      <p id="signupOk" class="badge ok" role="status" hidden></p>
+      <form id="signupForm" novalidate>
+        <div class="field"><label for="sName">Full name *</label><input id="sName" name="name" autocomplete="name"><span class="error-text" id="e_name" hidden></span></div>
+        <div class="field"><label for="sEmail">Email *</label><input id="sEmail" name="email" type="email" autocomplete="email"><span class="error-text" id="e_email" hidden></span></div>
+        <fieldset style="border:0;padding:0;margin:0 0 1rem">
+          <legend style="font-weight:600;margin-bottom:.4rem">I am a *</legend>
+          <div class="role-switch" role="radiogroup" aria-label="Role">
+            <input type="radio" id="rc" name="role" value="candidate"><label for="rc">Candidate</label>
+            <input type="radio" id="re" name="role" value="employer"><label for="re">Employer</label>
+            <input type="radio" id="ra" name="role" value="admin"><label for="ra">Admin</label>
+          </div>
+          <span class="error-text" id="e_role" hidden></span>
+        </fieldset>
+        <div class="field"><label for="sPlan">Plan (demo)</label>
+          <select id="sPlan" name="plan"><option value="starter">Starter - PKR 6,000 / month</option><option value="growth">Growth - PKR 12,000 / month</option></select>
+        </div>
+        <button class="btn" type="submit" style="width:100%">Create demo account</button>
+      </form>
+      <p style="margin-top:1rem">Already have an account? <a href="login.html">Log in</a></p>
+    </div>
+  </main>
+  <footer class="site-footer" id="siteFooter"></footer>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

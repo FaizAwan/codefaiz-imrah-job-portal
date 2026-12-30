@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printable reports | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+    <div class="main" id="main">
+      <div class="topbar no-print">
+        <button class="btn btn-secondary menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <div id="dynSlot"></div>
+        <div class="actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+          <button class="btn" type="button" onclick="window.print()">Print report</button>
+          <button class="btn btn-secondary btn-sm" id="logoutBtn" type="button">Log out</button>
+        </div>
+      </div>
+      <h1>Printable reports</h1>
+      <p class="no-print">Choose the report, then print or save as PDF.</p>
+      <div class="toolbar no-print">
+        <div class="field" style="margin:0"><label for="rType">Report</label>
+          <select id="rType">
+            <option value="jobs">Job posts</option>
+            <option value="applications">Applications</option>
+            <option value="payments">Payments</option>
+          </select>
+        </div>
+      </div>
+      <div id="reportArea"></div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var A = App, DB = JobDB;
+      var u = A.requireRole(["admin", "employer"]); if (!u) return;
+      A.mountShell("reports.html");
+      document.getElementById("dynSlot").innerHTML = A.dynamicButtonHtml();
+      function table(headers, rows) {
+        if (!rows.length) return '<div class="card empty"><h3>No data for this report</h3><p>Add records first.</p></div>';
+        return '<div class="table-wrap"><table><thead><tr>' + headers.map(function (h) { return "<th scope=\"col\">" + A.esc(h) + "</th>"; }).join("") +
+          "</tr></thead><tbody>" + rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + A.esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div>";
+      }
+      function render() {
+        var type = document.getElementById("rType").value, html = "";
+        if (type === "jobs") {
+          var jobs = A.scopedRows("job_posts");
+          html = "<h2>Job posts (" + jobs.length + ")</h2>" + table(["Title", "City", "Type", "Salary (PKR)", "Status"],
+            jobs.map(function (j) { return [j.title, j.city, j.type, j.salary_pkr, j.status]; }));
+        } else if (type === "applications") {
+          var apps = A.scopedRows("applications");
+          html = "<h2>Applications (" + apps.length + ")</h2>" + table(["Job", "Candidate", "Status", "Date"],
+            apps.map(function (a) { var j = DB.get("job_posts", a.job_id), c = DB.get("candidates", a.candidate_id);
+              return [j ? j.title : "-", c ? c.headline : "-", a.status, A.fmtDate(a.created_at)]; }));
+        } else {
+          var pays = DB.list("payments");
+          var paid = pays.filter(function (p) { return p.status === "paid"; }).reduce(function (s, p) { return s + Number(p.amount_pkr || 0); }, 0);
+          html = "<h2>Payments</h2><p>Total paid: <strong>" + A.fmtPkr(paid) + "</strong></p>" +
+            table(["Reference", "Amount (PKR)", "Method", "Status"], pays.map(function (p) { return [p.reference, p.amount_pkr, p.method, p.status]; }));
+        }
+        document.getElementById("reportArea").innerHTML = '<div class="card">' + html + "</div>";
+      }
+      document.getElementById("rType").addEventListener("change", render);
+      render();
+    })();
+  </script>
+</body>
+</html>

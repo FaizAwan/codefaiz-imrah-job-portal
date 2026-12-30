@@ -1,0 +1,6 @@
+/* Extra print rules, loaded by printable pages. Main print rules live in style.css. */
+@media print {
+  @page { margin: 14mm; }
+  h1 { font-size: 18pt; }
+  table { font-size: 10pt; }
+}

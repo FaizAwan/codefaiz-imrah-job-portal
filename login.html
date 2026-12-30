@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header" id="siteHeader"></header>
+  <main id="main" class="auth-wrap">
+    <div class="card auth-card">
+      <h1>Log in</h1>
+      <p>Demo login. Choose a role and enter any email. No password is needed or stored.</p>
+      <form id="loginForm" novalidate>
+        <fieldset style="border:0;padding:0;margin:0 0 1rem">
+          <legend style="font-weight:600;margin-bottom:.4rem">Log in as</legend>
+          <div class="role-switch" role="radiogroup" aria-label="Role">
+            <input type="radio" id="lr-c" name="role" value="candidate" checked><label for="lr-c">Candidate</label>
+            <input type="radio" id="lr-e" name="role" value="employer"><label for="lr-e">Employer</label>
+            <input type="radio" id="lr-a" name="role" value="admin"><label for="lr-a">Admin</label>
+          </div>
+        </fieldset>
+        <div class="field"><label for="lEmail">Email</label><input id="lEmail" name="email" type="email" value="candidate@demo.local" autocomplete="email"><span class="error-text" id="loginErr" hidden></span></div>
+        <button class="btn" type="submit" style="width:100%">Log in</button>
+      </form>
+      <p style="margin:1rem 0 .5rem">Quick demo sign-in:</p>
+      <div class="actions" style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn btn-secondary btn-sm" type="button" data-demo="candidate">Candidate</button>
+        <button class="btn btn-secondary btn-sm" type="button" data-demo="employer">Employer</button>
+        <button class="btn btn-secondary btn-sm" type="button" data-demo="admin">Admin</button>
+      </div>
+      <p style="margin-top:1rem">New here? <a href="signup.html">Create a demo account</a></p>
+    </div>
+  </main>
+  <footer class="site-footer" id="siteFooter"></footer>
+  <script src="js/layout.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

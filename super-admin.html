@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Super admin panel | Job Portal</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <nav class="sidebar" id="sidebar" aria-label="Main navigation"></nav>
+    <div class="main" id="main">
+      <div class="topbar">
+        <button class="btn btn-secondary menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar">Menu</button>
+        <div id="dynSlot"></div>
+        <button class="btn btn-secondary btn-sm" id="logoutBtn" type="button">Log out</button>
+      </div>
+      <h1>Super admin panel</h1>
+      <p>Platform-wide view across all tenants. Demo data only.</p>
+      <div class="grid cols-4" id="saStats"></div>
+      <h2 style="margin-top:1.5rem">Tenants</h2>
+      <div id="saTenants"></div>
+      <h2 style="margin-top:1.5rem">Recent audit entries</h2>
+      <div id="saAudit"></div>
+    </div>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/modules.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var A = App, DB = JobDB;
+      var u = A.requireRole(["admin"]); if (!u) return;
+      A.mountShell("super-admin.html");
+      document.getElementById("dynSlot").innerHTML = A.dynamicButtonHtml();
+      var t = DB.totals();
+      document.getElementById("saStats").innerHTML = [
+        ["Tenants", DB.list("tenants").length], ["Active subscriptions", t.subscriptionsActive], ["Users", DB.list("users").length], ["Revenue (paid)", A.fmtPkr(t.revenuePkr)]
+      ].map(function (s) { return '<div class="card stat"><span class="value">' + A.esc(s[1]) + '</span><span class="label">' + A.esc(s[0]) + "</span></div>"; }).join("");
+      var tenants = DB.list("tenants");
+      document.getElementById("saTenants").innerHTML = tenants.length
+        ? '<div class="table-wrap"><table><thead><tr><th scope="col">Name</th><th scope="col">Slug</th><th scope="col">Status</th></tr></thead><tbody>' +
+          tenants.map(function (x) { return "<tr><td>" + A.esc(x.name) + "</td><td>" + A.esc(x.slug) + '</td><td><span class="badge ' + A.statusClass(x.status) + '">' + A.esc(x.status) + "</span></td></tr>"; }).join("") + "</tbody></table></div>"
+        : '<div class="card empty"><h3>No tenants</h3><p>Add tenants from the Tenants module.</p></div>';
+      var audit = DB.list("audit_log").slice().sort(function (a, b) { return a.created_at < b.created_at ? 1 : -1; }).slice(0, 8);
+      document.getElementById("saAudit").innerHTML = audit.length
+        ? '<div class="table-wrap"><table><thead><tr><th scope="col">When</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Module</th></tr></thead><tbody>' +
+          audit.map(function (a) { return "<tr><td>" + A.fmtDate(a.created_at) + "</td><td>" + A.esc(a.actor) + "</td><td>" + A.esc(a.action) + "</td><td>" + A.esc(a.module) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+        : '<div class="card empty"><h3>No audit entries</h3></div>';
+    })();
+  </script>
+</body>
+</html>
